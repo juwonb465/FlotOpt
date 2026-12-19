@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2B4ACB" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="FlowOpt" />
+  <title>FlowOpt — 제약이론(TOC) 공정·대기열 병목 시뮬레이터</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #F6F8FC;
+      --card: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --sub: #64748B;
+      --primary: #2B4ACB;
+      --primary-light: #EEF2FF;
+      --danger: #E03131;
+      --danger-light: #FFF5F5;
+      --success: #2B8A3E;
+      --success-light: #EBFBEE;
+      --warn: #D97706;
+      --warn-light: #FFFBEB;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 84px;
+    }
+
+    /* Top Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.5px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--sub);
+      display: block;
+      margin-top: -1px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-install {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid #C7D2FE;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-install:active {
+      transform: scale(0.97);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 14px 20px;
+    }
+
+    /* Preset Pills */
+    .preset-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .preset-row::-webkit-scrollbar { display: none; }
+
+    .preset-chip {
+      flex: 1;
+      min-width: 105px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--sub);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .preset-chip.active {
+      background: var(--text);
+      color: #FFFFFF;
+      border-color: var(--text);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+    }
+
+    /* Card Component */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sim-clock {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* TOC Alert Banner */
+    .toc-banner {
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.4;
+    }
+
+    .toc-banner.danger {
+      background: var(--danger-light);
+      border: 1px solid #FFC9C9;
+      color: #B91C1C;
+    }
+
+    .toc-banner.success {
+      background: var(--success-light);
+      border: 1px solid #B2F2BB;
+      color: #1B5E20;
+    }
+
+    .toc-banner.neutral {
+      background: #F1F5F9;
+      border: 1px solid #E2E8F0;
+      color: #334155;
+    }
+
+    .toc-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .danger .toc-tag { background: var(--danger); color: #fff; }
+    .success .toc-tag { background: var(--success); color: #fff; }
+    .neutral .toc-tag { background: #64748B; color: #fff; }
+
+    /* Canvas Wrapper */
+    .canvas-wrap {
+      width: 100%;
+      border-radius: 12px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+    }
+
+    /* Transport Controls */
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.12s;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #FFFFFF;
+      border-color: var(--success);
+    }
+
+    .speed-pills {
+      display: flex;
+      background: #F1F5F9;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .speed-btn {
+      border: none;
+      background: transparent;
+      color: var(--sub);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .speed-btn.active {
+      background: #FFFFFF;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 10px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--sub);
+      margin-bottom: 3px;
+    }
+
+    .kpi-value {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.4px;
+    }
+
+    .kpi-unit {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--sub);
+      margin-left: 1px;
+    }
+
+    .kpi-delta {
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 3px;
+      min-height: 15px;
+    }
+
+    .delta-good { color: var(--success); }
+    .delta-bad { color: var(--danger); }
+
+    /* Quick Action Switch Cards */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #F8FAFC;
+      margin-bottom: 8px;
+      gap: 10px;
+    }
+
+    .toggle-row.active-card {
+      background: var(--primary-light);
+      border-color: #BAC8FF;
+    }
+
+    .toggle-info-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .toggle-info-desc {
+      font-size: 11.5px;
+      color: var(--sub);
+      margin-top: 2px;
+    }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider-round {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #CBD5E1;
+      transition: .2s;
+      border-radius: 26px;
+    }
+    .slider-round:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .2s;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    input:checked + .slider-round { background-color: var(--primary); }
+    input:checked + .slider-round:before { transform: translateX(20px); }
+
+    /* Stage Parameter Sliders */
+    .stage-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      background: #FFFFFF;
+    }
+
+    .stage-item.is-bottleneck {
+      border-color: #FFA8A8;
+      background: #FFF9F9;
+    }
+
+    .stage-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .stage-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bn-pill {
+      background: var(--danger);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .slider-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .slider-box label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--sub);
+      margin-bottom: 4px;
+    }
+
+    .slider-box label span {
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      height: 6px;
+      cursor: pointer;
+    }
+
+    /* Comparison Table */
+    .comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin-top: 8px;
+    }
+
+    .comp-table th, .comp-table td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .comp-table th {
+      background: #F8FAFC;
+      color: var(--sub);
+      font-weight: 700;
+    }
+
+    .comp-table td:first-child {
+      text-align: left;
+      font-weight: 700;
+    }
+
+    /* Tab Panels */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      z-index: 40;
+    }
+
+    .nav-item {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--sub);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      position: relative;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    .nav-item.active::after {
+      content: "";
+      width: 22px;
+      height: 3px;
+      background: var(--primary);
+      border-radius: 3px;
+      margin-top: 1px;
+    }
+
+    .nav-icon {
+      font-size: 17px;
+      line-height: 1;
+    }
+
+    /* Modal for iOS / Manual PWA Install */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: #FFFFFF;
+      border-radius: 18px;
+      max-width: 380px;
+      width: 100%;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.18);
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .modal-body {
+      font-size: 13px;
+      color: #334155;
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1E293B;
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 999px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.18);
+      z-index: 55;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      white-space: nowrap;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-badge">FO</div>
+      <div>
+        <span class="brand-title">FlowOpt</span>
+        <span class="brand-sub">제약이론(TOC) · DBR 병목 최적화 시뮬레이터</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="installBtn" class="btn-install" onclick="handleInstallClick()">📲 앱 설치</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Scenario Presets -->
+    <div class="preset-row" id="presetRow">
+      <button class="preset-chip active" data-preset="cafeteria" onclick="selectPreset('cafeteria')">🍱 학교 급식실 배식</button>
+      <button class="preset-chip" data-preset="scout" onclick="selectPreset('scout')">🥾 보이스카우트 행군</button>
+      <button class="preset-chip" data-preset="factory" onclick="selectPreset('factory')">🏭 공장 생산라인</button>
+    </div>
+
+    <!-- Live KPI Summary (Always Visible) -->
+    <div class="kpi-grid">
+      <div class="kpi-box">
+        <div class="kpi-label">시간당 처리량</div>
+        <div class="kpi-value"><span id="kpiThroughput">0.0</span><span class="kpi-unit">명/분</span></div>
+        <div class="kpi-delta" id="deltaThroughput"></div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">총 대기 인원 (WIP)</div>
+        <div class="kpi-value"><span id="kpiWip">0</span><span class="kpi-unit">명</span></div>
+        <div class="kpi-delta" id="deltaWip"></div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">평균 통과 시간</div>
+        <div class="kpi-value"><span id="kpiLead">0.0</span><span class="kpi-unit">초</span></div>
+        <div class="kpi-delta" id="deltaLead"></div>
+      </div>
+    </div>
+
+    <!-- TAB 1: SIMULATION -->
+    <section id="tab-sim" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📊 실시간 5단계 공정 흐름</div>
+          <span class="sim-clock" id="simTimeText">경과 00.0초</span>
+        </div>
+
+        <!-- TOC Diagnosis Alert -->
+        <div id="tocBanner" class="toc-banner danger">
+          <span class="toc-tag" id="tocTag">BOTTLENECK</span>
+          <span id="tocMessage">③ 주반찬 배식 구간에 병목 감지 — 입구 투입 속도가 병목 처리 속도를 초과해 대기열이 누적되고 있습니다.</span>
+        </div>
+
+        <!-- Process Flow Canvas -->
+        <div class="canvas-wrap">
+          <canvas id="flowCanvas" height="265"></canvas>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls-bar">
+          <div class="btn-group">
+            <button id="playPauseBtn" class="btn btn-primary" onclick="togglePlay()">⏸ 일시정지</button>
+            <button class="btn" onclick="resetSimulation()">↺ 초기화</button>
+          </div>
+          <div class="speed-pills">
+            <button class="speed-btn" data-speed="1" onclick="setSpeed(1)">1x</button>
+            <button class="speed-btn active" data-speed="2" onclick="setSpeed(2)">2x</button>
+            <button class="speed-btn" data-speed="4" onclick="setSpeed(4)">4x</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Experiment Controls -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">⚡ 원클릭 최적화 & 비교 기록</div>
+        </div>
+
+        <div class="toggle-row" id="quickDbrCard">
+          <div>
+            <div class="toggle-info-title">DBR 최적화 모드 (Drum-Buffer-Rope)</div>
+            <div class="toggle-info-desc">병목 속도에 맞춰 입구 투입 제어 & 완충 버퍼 유지</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="dbrToggleMain" onchange="syncDbrToggle(this.checked)" />
+            <span class="slider-round"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row" id="quickHelperCard">
+          <div>
+            <div class="toggle-info-title">병목 공정 인력 보강 (+1명 집중 투입)</div>
+            <div class="toggle-info-desc">제약 단계 처리 시간 35% 단축 (TOC 4단계)</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="helperToggleMain" onchange="syncHelperToggle(this.checked)" />
+            <span class="slider-round"></span>
+          </label>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-top:6px;">
+          <button class="btn btn-success" style="flex:1;" onclick="saveBaseline()">📌 현재 결과 저장 (최적화 전 기준)</button>
+          <button class="btn" onclick="switchTab('compare')">📈 비교 리포트 보기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: STAGE SETTINGS -->
+    <section id="tab-params" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🎛️ 단계별 처리 시간 & 속도 변동 설정</div>
+          <button class="btn" style="padding:5px 10px; font-size:12px;" onclick="selectPreset(currentPreset)">기본값 복원</button>
+        </div>
+        <p style="font-size:12px; color:var(--sub); margin:0 0 12px;">
+          각 단계의 <strong>평균 소요 시간(초)</strong>과 개인별 <strong>속도 차이(변동 폭 ±초)</strong>를 조절해 종속 공정에서 대기줄이 생기는 원리를 실험해 보세요.
+        </p>
+
+        <div class="stage-item" style="background:#F8FAFC;">
+          <div class="stage-head">
+            <span class="stage-name">🚪 입구 투입 간격 (Push 모드 기준)</span>
+            <span style="font-size:12px; font-weight:800; color:var(--primary);" id="arrivalLabel">2.1초마다 1명</span>
+          </div>
+          <div class="slider-box">
+            <label><span>투입 주기 (작을수록 빠르게 밀어 넣음)</span></label>
+            <input type="range" id="arrivalSlider" min="1.2" max="4.0" step="0.1" value="2.1" oninput="updateArrival(this.value)" />
+          </div>
+        </div>
+
+        <div id="stageSlidersContainer"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TOC & DBR EXPLANATION / CONTROL -->
+    <section id="tab-toc" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🧭 제약이론(TOC) 5단계 자동 진단</div>
+        </div>
+
+        <div class="toggle-row" id="tocDbrCard">
+          <div>
+            <div class="toggle-info-title">1. DBR 스케줄링 가동 (Drum-Buffer-Rope)</div>
+            <div class="toggle-info-desc">1단계 투입(Rope)을 병목 리듬(Drum)에 동기화</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="dbrToggleTab" onchange="syncDbrToggle(this.checked)" />
+            <span class="slider-round"></span>
+          </label>
+        </div>
+
+        <div class="slider-box" style="padding: 8px 12px; border:1px solid var(--border); border-radius:12px; margin-bottom:10px;">
+          <label>
+            <span>목표 완충 버퍼(Buffer) 크기 (병목 직전 최소 대기 인원)</span>
+            <span id="bufferValText">3명</span>
+          </label>
+          <input type="range" id="bufferSlider" min="1" max="8" step="1" value="3" oninput="updateBufferSize(this.value)" />
+        </div>
+
+        <div class="toggle-row" id="tocHelperCard">
+          <div>
+            <div class="toggle-info-title">2. 제약 능력 향상 (병목 단계 도우미 추가)</div>
+            <div class="toggle-info-desc">가장 느린 공정에만 자원을 집중해 전체 처리량 극대화</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="helperToggleTab" onchange="syncHelperToggle(this.checked)" />
+            <span class="slider-round"></span>
+          </label>
+        </div>
+
+        <div style="background:#F8FAFC; border:1px solid var(--border); border-radius:12px; padding:12px; font-size:12.5px; color:#334155; line-height:1.55;">
+          <div style="font-weight:800; color:var(--text); margin-bottom:4px;">📘 『더 골(The Goal)』 핵심 원리 요약</div>
+          <div>• <strong>종속적 사건 + 통계적 변동:</strong> 앞사람이 끝나야 다음 사람이 이동할 수 있는 구조에서는, 각 단계의 평균 속도가 비슷해도 변동성이 누적되어 병목 앞에 대기열이 쌓입니다.</div>
+          <div style="margin-top:4px;">• <strong>DBR(Drum-Buffer-Rope):</strong> 병목(Drum)의 속도에 맞춰 입구 투입(Rope)을 조절하고 병목 앞에 작은 완충재(Buffer)만 두면, 전체 처리량은 유지하면서 대기시간과 혼잡을 크게 줄일 수 있습니다.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: COMPARISON REPORT -->
+    <section id="tab-compare" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📈 최적화 전(As-Is) vs 후(To-Be) 성과 비교</div>
+          <button class="btn btn-success" style="padding:5px 10px; font-size:12px;" onclick="saveBaseline()">📌 현재 기준 저장</button>
+        </div>
+
+        <div id="baselineStatus" style="font-size:12px; color:var(--sub); margin-bottom:10px;">
+          기준 기록(As-Is): 자동 초기값 저장됨 (시뮬레이션 탭에서 [현재 결과 저장]으로 갱신 가능)
+        </div>
+
+        <div class="canvas-wrap" style="margin-bottom:12px;">
+          <canvas id="compareCanvas" height="210"></canvas>
+        </div>
+
+        <table class="comp-table">
+          <thead>
+            <tr>
+              <th>핵심 성과 지표</th>
+              <th>최적화 전 (As-Is)</th>
+              <th>현재 상태 (To-Be)</th>
+              <th>개선 효과</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>시간당 처리량</td>
+              <td id="cmpBaseTp">-</td>
+              <td id="cmpCurrTp">-</td>
+              <td id="cmpDiffTp">-</td>
+            </tr>
+            <tr>
+              <td>평균 대기 인원(WIP)</td>
+              <td id="cmpBaseWip">-</td>
+              <td id="cmpCurrWip">-</td>
+              <td id="cmpDiffWip">-</td>
+            </tr>
+            <tr>
+              <td>1인당 통과 시간</td>
+              <td id="cmpBaseLead">-</td>
+              <td id="cmpCurrLead">-</td>
+              <td id="cmpDiffLead">-</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📉 실시간 대기 인원(WIP) 변화 추이</div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="historyCanvas" height="160"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Tab Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="sim" onclick="switchTab('sim')">
+      <span class="nav-icon">▶️</span>
+      <span>시뮬레이션</span>
+    </button>
+    <button class="nav-item" data-tab="params" onclick="switchTab('params')">
+      <span class="nav-icon">🎛️</span>
+      <span>공정 설정</span>
+    </button>
+    <button class="nav-item" data-tab="toc" onclick="switchTab('toc')">
+      <span class="nav-icon">🧭</span>
+      <span>DBR 최적화</span>
+    </button>
+    <button class="nav-item" data-tab="compare" onclick="switchTab('compare')">
+      <span class="nav-icon">📊</span>
+      <span>성과 비교</span>
+    </button>
+  </nav>
+
+  <!-- Install Guide Modal (for iOS Safari or fallback) -->
+  <div id="installModal" class="modal-backdrop" onclick="closeInstallModal(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-title">📲 스마트폰 홈 화면에 앱으로 설치하기</div>
+      <div class="modal-body">
+        <strong>• 아이폰 (Safari):</strong> 하단 가운데 <strong>공유 버튼(□↑)</strong>을 누른 뒤 아래로 내려 <strong>[홈 화면에 추가]</strong>를 선택하세요.<br><br>
+        <strong>• 갤럭시 / 안드로이드 (Chrome):</strong> 우측 상단 <strong>메뉴(⋮)</strong>를 누른 뒤 <strong>[앱 설치]</strong> 또는 <strong>[홈 화면에 추가]</strong>를 선택하면 일반 앱처럼 바로 설치됩니다.
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="closeInstallModal()">확인</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">저장되었습니다</div>
+
+  <script>
+    // 1. Register Service Worker for PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    function handleInstallClick() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+      } else {
+        document.getElementById('installModal').classList.add('open');
+      }
+    }
+
+    function closeInstallModal() {
+      document.getElementById('installModal').classList.remove('open');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    // 2. Presets Data
+    const PRESETS = {
+      cafeteria: {
+        arrivalInterval: 2.0,
+        stages: [
+          { name: "식판 수령", mean: 1.5, variance: 0.4 },
+          { name: "밥·국 배식", mean: 2.0, variance: 0.6 },
+          { name: "주반찬 배식", mean: 3.4, variance: 1.1 },
+          { name: "자율배식", mean: 1.8, variance: 0.5 },
+          { name: "퇴식·착석", mean: 1.5, variance: 0.4 }
+        ]
+      },
+      scout: {
+        arrivalInterval: 2.0,
+        stages: [
+          { name: "선두 대원", mean: 1.5, variance: 0.4 },
+          { name: "2조 대원", mean: 1.8, variance: 0.5 },
+          { name: "허비(느린 대원)", mean: 3.5, variance: 1.0 },
+          { name: "4조 대원", mean: 1.7, variance: 0.5 },
+          { name: "후미 대원", mean: 1.6, variance: 0.4 }
+        ]
+      },
+      factory: {
+        arrivalInterval: 2.0,
+        stages: [
+          { name: "원자재 투입", mean: 1.6, variance: 0.3 },
+          { name: "1차 절삭 가공", mean: 2.1, variance: 0.6 },
+          { name: "정밀 열처리", mean: 3.6, variance: 1.0 },
+          { name: "품질 검사", mean: 2.0, variance: 0.5 },
+          { name: "완제품 포장", mean: 1.6, variance: 0.4 }
+        ]
+      }
+    };
+
+    // 3. Simulation State
+    let currentPreset = 'cafeteria';
+    let stages = [];
+    let arrivalInterval = 2.0;
+    let isRunning = true;
+    let speedMult = 2;
+    let dbrEnabled = false;
+    let helperEnabled = false;
+    let targetBuffer = 3;
+
+    let simTime = 0;
+    let arrivalTimer = 0;
+    let completedCount = 0;
+    let leadTimes = [];
+    let wipHistory = [];
+    let historySampleTimer = 0;
+    let bottleneckIdx = 2;
+
+    // Saved As-Is Baseline (pre-populated with realistic initial Push benchmark, replaceable anytime)
+    let baseline = {
+      throughput: 17.6,
+      wip: 15,
+      leadTime: 36.4,
+      isCustom: false
+    };
+
+    function getEffectiveMean(idx) {
+      let m = stages[idx].mean;
+      if (helperEnabled && idx === bottleneckIdx) {
+        m = m * 0.65; // +1 helper reduces constraint time by 35%
+      }
+      return Math.max(0.5, m);
+    }
+
+    function detectBottleneck() {
+      // Combine effective service time + current queue length to identify active constraint
+      let bestIdx = 0;
+      let maxScore = -1;
+      for (let i = 0; i < stages.length; i++) {
+        const effMean = stages[i].mean; // base design constraint
+        const qLen = stages[i].queue.length + (stages[i].busy ? 1 : 0);
+        const score = effMean * 2.2 + qLen * 0.6;
+        if (score > maxScore) {
+          maxScore = score;
+          bestIdx = i;
+        }
+      }
+      bottleneckIdx = bestIdx;
+      return bestIdx;
+    }
+
+    function sampleServiceTime(idx) {
+      const mean = getEffectiveMean(idx);
+      const v = stages[idx].variance;
+      // Triangular-like bounded random around mean ± variance
+      const r = ((Math.random() + Math.random()) - 1) * v;
+      return Math.max(0.4, mean + r);
+    }
+
+    function selectPreset(key) {
+      currentPreset = key;
+      document.querySelectorAll('.preset-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.preset === key);
+      });
+      const p = PRESETS[key];
+      arrivalInterval = p.arrivalInterval;
+      document.getElementById('arrivalSlider').value = arrivalInterval;
+      document.getElementById('arrivalLabel').textContent = arrivalInterval.toFixed(1) + '초마다 1명';
+
+      stages = p.stages.map(s => ({
+        name: s.name,
+        mean: s.mean,
+        variance: s.variance,
+        queue: [],
+        busy: null,
+        remaining: 0,
+        totalDuration: s.mean,
+        processed: 0
+      }));
+
+      detectBottleneck();
+      renderStageSliders();
+      resetSimulation();
+    }
+
+    function resetSimulation() {
+      simTime = 0;
+      arrivalTimer = 0;
+      completedCount = 0;
+      leadTimes = [];
+      wipHistory = [];
+      historySampleTimer = 0;
+
+      stages.forEach((s, idx) => {
+        s.queue = [];
+        s.busy = null;
+        s.remaining = 0;
+        s.processed = 0;
+      });
+
+      // Seed initial items so the line looks alive immediately
+      for (let i = 0; i < 4; i++) {
+        const sIdx = Math.min(i, stages.length - 1);
+        const item = { id: i + 1, enterTime: 0, color: pickDotColor(i) };
+        stages[sIdx].busy = item;
+        const dur = sampleServiceTime(sIdx);
+        stages[sIdx].remaining = dur * (0.4 + 0.15 * i);
+        stages[sIdx].totalDuration = dur;
+      }
+
+      updateUI();
+    }
+
+    function pickDotColor(n) {
+      const palette = ['#2B4ACB', '#3B82F6', '#0EA5E9', '#6366F1', '#2563EB'];
+      return palette[n % palette.length];
+    }
+
+    function togglePlay() {
+      isRunning = !isRunning;
+      const btn = document.getElementById('playPauseBtn');
+      btn.textContent = isRunning ? '⏸ 일시정지' : '▶ 재개하기';
+      btn.classList.toggle('btn-primary', isRunning);
+    }
+
+    function setSpeed(mult) {
+      speedMult = mult;
+      document.querySelectorAll('.speed-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.speed) === mult);
+      });
+    }
+
+    function syncDbrToggle(val) {
+      dbrEnabled = val;
+      document.getElementById('dbrToggleMain').checked = val;
+      document.getElementById('dbrToggleTab').checked = val;
+      document.getElementById('quickDbrCard').classList.toggle('active-card', val);
+      document.getElementById('tocDbrCard').classList.toggle('active-card', val);
+      showToast(val ? 'DBR 최적화 모드 ON (투입 속도 자동 동기화)' : 'DBR 모드 OFF (일반 Push 투입)');
+    }
+
+    function syncHelperToggle(val) {
+      helperEnabled = val;
+      document.getElementById('helperToggleMain').checked = val;
+      document.getElementById('helperToggleTab').checked = val;
+      document.getElementById('quickHelperCard').classList.toggle('active-card', val);
+      document.getElementById('tocHelperCard').classList.toggle('active-card', val);
+      showToast(val ? '병목 공정 인력 보강 ON (처리 시간 35% 단축)' : '병목 인력 보강 OFF');
+    }
+
+    function updateArrival(val) {
+      arrivalInterval = parseFloat(val);
+      document.getElementById('arrivalLabel').textContent = arrivalInterval.toFixed(1) + '초마다 1명';
+    }
+
+    function updateBufferSize(val) {
+      targetBuffer = parseInt(val, 10);
+      document.getElementById('bufferValText').textContent = targetBuffer + '명';
+    }
+
+    function renderStageSliders() {
+      const container = document.getElementById('stageSlidersContainer');
+      const nums = ['①', '②', '③', '④', '⑤'];
+      container.innerHTML = stages.map((s, idx) => {
+        const isBn = idx === bottleneckIdx;
+        return `
+          <div class="stage-item ${isBn ? 'is-bottleneck' : ''}" id="stageCard_${idx}">
+            <div class="stage-head">
+              <span class="stage-name">${nums[idx]} ${s.name} ${isBn ? '<span class="bn-pill">BOTTLENECK</span>' : ''}</span>
+              <span style="font-size:11.5px; color:var(--sub); font-weight:700;" id="stageSummary_${idx}">
+                평균 ${s.mean.toFixed(1)}초 (±${s.variance.toFixed(1)}초)
+              </span>
+            </div>
+            <div class="slider-grid">
+              <div class="slider-box">
+                <label><span>평균 시간</span><span id="meanVal_${idx}">${s.mean.toFixed(1)}초</span></label>
+                <input type="range" min="1.0" max="5.0" step="0.1" value="${s.mean}"
+                  oninput="onStageParamChange(${idx}, 'mean', this.value)" />
+              </div>
+              <div class="slider-box">
+                <label><span>속도 변동 폭</span><span id="varVal_${idx}">±${s.variance.toFixed(1)}초</span></label>
+                <input type="range" min="0.0" max="2.0" step="0.1" value="${s.variance}"
+                  oninput="onStageParamChange(${idx}, 'variance', this.value)" />
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function onStageParamChange(idx, field, val) {
+      stages[idx][field] = parseFloat(val);
+      document.getElementById(`meanVal_${idx}`).textContent = stages[idx].mean.toFixed(1) + '초';
+      document.getElementById(`varVal_${idx}`).textContent = '±' + stages[idx].variance.toFixed(1) + '초';
+      document.getElementById(`stageSummary_${idx}`).textContent =
+        `평균 ${stages[idx].mean.toFixed(1)}초 (±${stages[idx].variance.toFixed(1)}초)`;
+      const oldBn = bottleneckIdx;
+      const newBn = detectBottleneck();
+      if (oldBn !== newBn) renderStageSliders();
+    }
+
+    function getTotalWip() {
+      return stages.reduce((acc, s) => acc + s.queue.length + (s.busy ? 1 : 0), 0);
+    }
+
+    function getCurrentMetrics() {
+      const tp = simTime > 1 ? (completedCount / simTime) * 60 : 0;
+      const wip = getTotalWip();
+      const avgLead = leadTimes.length > 0
+        ? leadTimes.slice(-25).reduce((a, b) => a + b, 0) / Math.min(leadTimes.length, 25)
+        : 0;
+      return { throughput: tp, wip, leadTime: avgLead };
+    }
+
+    function saveBaseline() {
+      const m = getCurrentMetrics();
+      if (simTime < 3 || completedCount < 1) {
+        showToast('시뮬레이션을 최소 5초 이상 실행한 뒤 저장해 주세요!');
+        return;
+      }
+      baseline = {
+        throughput: Math.max(1, m.throughput),
+        wip: Math.max(1, m.wip),
+        leadTime: Math.max(1, m.leadTime),
+        isCustom: true
+      };
+      document.getElementById('baselineStatus').textContent =
+        `기준 기록(As-Is) 저장 완료 — 처리량 ${baseline.throughput.toFixed(1)}명/분 · 대기 ${baseline.wip}명 · 통과 ${baseline.leadTime.toFixed(1)}초`;
+      showToast('현재 시뮬레이션 결과가 기준(As-Is)으로 저장되었습니다!');
+      updateUI();
+    }
+
+    // 4. Simulation Physics Step
+    let nextItemId = 10;
+    function stepSimulation(dt) {
+      simTime += dt;
+      const bnIdx = detectBottleneck();
+
+      // Determine effective arrival interval (Push vs DBR Rope)
+      let effectiveArrival = arrivalInterval;
+      let canRelease = true;
+
+      if (dbrEnabled) {
+        // Drum pace = bottleneck effective service time
+        const drumPace = getEffectiveMean(bnIdx);
+        effectiveArrival = drumPace * 1.02;
+
+        // Rope check: count items currently upstream of or inside bottleneck queue
+        let upstreamCount = 0;
+        for (let i = 0; i <= bnIdx; i++) {
+          upstreamCount += stages[i].queue.length;
+          if (i < bnIdx && stages[i].busy) upstreamCount += 1;
+        }
+        if (upstreamCount >= targetBuffer) {
+          canRelease = false;
+        }
+      }
+
+      arrivalTimer += dt;
+      if (arrivalTimer >= effectiveArrival) {
+        if (canRelease && stages[0].queue.length < 24) {
+          arrivalTimer = 0;
+          const item = { id: nextItemId++, enterTime: simTime, color: pickDotColor(nextItemId) };
+          if (!stages[0].busy) {
+            stages[0].busy = item;
+            const dur = sampleServiceTime(0);
+            stages[0].remaining = dur;
+            stages[0].totalDuration = dur;
+          } else {
+            stages[0].queue.push(item);
+          }
+        } else {
+          arrivalTimer = effectiveArrival; // hold gate ready until buffer opens
+        }
+      }
+
+      // Advance each stage from last to first
+      for (let i = stages.length - 1; i >= 0; i--) {
+        const st = stages[i];
+        if (st.busy) {
+          st.remaining -= dt;
+          if (st.remaining <= 0) {
+            const finishedItem = st.busy;
+            st.busy = null;
+            st.processed += 1;
+
+            if (i === stages.length - 1) {
+              completedCount += 1;
+              leadTimes.push(simTime - finishedItem.enterTime);
+            } else {
+              const nextSt = stages[i + 1];
+              if (!nextSt.busy) {
+                nextSt.busy = finishedItem;
+                const dur = sampleServiceTime(i + 1);
+                nextSt.remaining = dur;
+                nextSt.totalDuration = dur;
+              } else {
+                nextSt.queue.push(finishedItem);
+              }
+            }
+          }
+        }
+
+        // Pull next from queue if idle
+        if (!st.busy && st.queue.length > 0) {
+          st.busy = st.queue.shift();
+          const dur = sampleServiceTime(i);
+          st.remaining = dur;
+          st.totalDuration = dur;
+        }
+      }
+
+      // Record WIP history every 1.0s
+      historySampleTimer += dt;
+      if (historySampleTimer >= 1.0) {
+        historySampleTimer = 0;
+        wipHistory.push({ t: simTime, wip: getTotalWip() });
+        if (wipHistory.length > 60) wipHistory.shift();
+      }
+    }
+
+    // 5. Render Main Flow Canvas
+    function drawFlowCanvas() {
+      const canvas = document.getElementById('flowCanvas');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      canvas.width = rect.width * dpr;
+      canvas.height = 265 * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const W = rect.width;
+      const H = 265;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Subtle background grid
+      ctx.strokeStyle = '#EEF2F6';
+      ctx.lineWidth = 1;
+      for (let x = 20; x < W; x += 28) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+      }
+
+      const n = stages.length;
+      const padX = 16;
+      const gap = 8;
+      const boxW = (W - padX * 2 - gap * (n - 1)) / n;
+      const boxY = 148;
+      const boxH = 88;
+      const nums = ['①', '②', '③', '④', '⑤'];
+
+      // Draw DBR Rope indicator line from Bottleneck back to Stage 1
+      if (dbrEnabled && bottleneckIdx > 0) {
+        const x1 = padX + boxW * 0.5;
+        const xBn = padX + bottleneckIdx * (boxW + gap) + boxW * 0.5;
+        ctx.save();
+        ctx.strokeStyle = '#2B4ACB';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(x1, 24);
+        ctx.lineTo(xBn, 24);
+        ctx.lineTo(xBn, 44);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = '#2B4ACB';
+        ctx.font = '700 10.5px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`🔗 ROPE 동기화 (버퍼 ${targetBuffer}명 유지)`, (x1 + xBn) / 2, 17);
+      }
+
+      for (let i = 0; i < n; i++) {
+        const st = stages[i];
+        const x = padX + i * (boxW + gap);
+        const cx = x + boxW / 2;
+        const qLen = st.queue.length;
+        const isBn = (i === bottleneckIdx) && (qLen >= 4 || !dbrEnabled);
+        const isHeavyQueue = qLen >= 5;
+
+        // Connector arrow to next stage
+        if (i < n - 1) {
+          ctx.strokeStyle = '#CBD5E1';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x + boxW, boxY + boxH / 2);
+          ctx.lineTo(x + boxW + gap, boxY + boxH / 2);
+          ctx.stroke();
+        }
+
+        // Queue stack above station (visual dots stacked vertically)
+        const maxDots = Math.min(qLen, 16);
+        for (let q = 0; q < maxDots; q++) {
+          const col = q % 2;
+          const row = Math.floor(q / 2);
+          const dx = cx - 7 + col * 14;
+          const dy = boxY - 12 - row * 12;
+          ctx.fillStyle = isHeavyQueue ? '#FA5252' : '#3B5BDB';
+          ctx.beginPath();
+          ctx.arc(dx, dy, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (qLen > 0) {
+          ctx.fillStyle = isHeavyQueue ? '#C92A2A' : '#334155';
+          ctx.font = '800 11px sans-serif';
+          ctx.textAlign = 'center';
+          const labelY = Math.max(36, boxY - 16 - Math.ceil(maxDots / 2) * 12);
+          ctx.fillText(`대기 ${qLen}명`, cx, labelY);
+        }
+
+        // Bottleneck Badge above station
+        if (i === bottleneckIdx) {
+          const badgeW = Math.min(boxW + 4, 66);
+          ctx.fillStyle = isHeavyQueue ? '#E03131' : '#D97706';
+          roundRect(ctx, cx - badgeW / 2, boxY - 18, badgeW, 15, 5);
+          ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '800 9px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(isHeavyQueue ? 'BOTTLENECK' : '제약(DRUM)', cx, boxY - 7.5);
+        }
+
+        // Station Card
+        ctx.fillStyle = (i === bottleneckIdx && isHeavyQueue) ? '#FFF5F5' : '#FFFFFF';
+        ctx.strokeStyle = (i === bottleneckIdx)
+          ? (isHeavyQueue ? '#FA5252' : '#F59E0B')
+          : '#CBD5E1';
+        ctx.lineWidth = (i === bottleneckIdx) ? 2 : 1.2;
+        roundRect(ctx, x, boxY, boxW, boxH, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        // Stage Title
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '800 10.5px sans-serif';
+        ctx.textAlign = 'center';
+        const shortName = st.name.length > 6 ? st.name.slice(0, 6) : st.name;
+        ctx.fillText(`${nums[i]}`, cx, boxY + 16);
+        ctx.fillText(shortName, cx, boxY + 30);
+
+        // Active person dot + progress bar
+        if (st.busy) {
+          const prog = Math.max(0, Math.min(1, 1 - st.remaining / st.totalDuration));
+          ctx.fillStyle = st.busy.color;
+          ctx.beginPath();
+          ctx.arc(cx, boxY + 49, 7.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Progress bar
+          const barW = boxW - 14;
+          ctx.fillStyle = '#E2E8F0';
+          roundRect(ctx, x + 7, boxY + 63, barW, 5, 2.5);
+          ctx.fill();
+          ctx.fillStyle = (i === bottleneckIdx && isHeavyQueue) ? '#E03131' : '#2B4ACB';
+          roundRect(ctx, x + 7, boxY + 63, barW * prog, 5, 2.5);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = '#94A3B8';
+          ctx.font = '600 10px sans-serif';
+          ctx.fillText('대기중', cx, boxY + 54);
+        }
+
+        // Bottom mean time tag
+        ctx.fillStyle = '#64748B';
+        ctx.font = '600 9.5px sans-serif';
+        ctx.fillText(`${getEffectiveMean(i).toFixed(1)}s`, cx, boxY + 81);
+      }
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    // 6. Render Comparison & History Charts
+    function drawCompareCanvas(curr) {
+      const canvas = document.getElementById('compareCanvas');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      canvas.width = rect.width * dpr;
+      canvas.height = 210 * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const W = rect.width;
+      const H = 210;
+      ctx.clearRect(0, 0, W, H);
+
+      const groups = [
+        { label: '처리량 (명/분)', base: baseline.throughput, tobe: curr.throughput, max: Math.max(baseline.throughput, curr.throughput, 25) * 1.2 },
+        { label: '대기 인원 (명)', base: baseline.wip, tobe: curr.wip, max: Math.max(baseline.wip, curr.wip, 18) * 1.2 },
+        { label: '통과 시간 (초)', base: baseline.leadTime, tobe: curr.leadTime, max: Math.max(baseline.leadTime, curr.leadTime, 40) * 1.2 }
+      ];
+
+      // Legend
+      ctx.fillStyle = '#94A3B8';
+      roundRect(ctx, W / 2 - 115, 12, 12, 12, 3); ctx.fill();
+      ctx.fillStyle = '#334155'; ctx.font = '700 11px sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('최적화 전 (As-Is)', W / 2 - 98, 22);
+
+      ctx.fillStyle = '#2B4ACB';
+      roundRect(ctx, W / 2 + 15, 12, 12, 12, 3); ctx.fill();
+      ctx.fillStyle = '#334155';
+      ctx.fillText('현재 상태 (To-Be)', W / 2 + 32, 22);
+
+      const colW = W / 3;
+      const chartBottom = 175;
+      const maxBarH = 120;
+
+      groups.forEach((g, idx) => {
+        const cx = colW * idx + colW / 2;
+        const bH = Math.max(4, (g.base / g.max) * maxBarH);
+        const tH = Math.max(4, (g.tobe / g.max) * maxBarH);
+
+        // Baseline bar
+        ctx.fillStyle = '#CBD5E1';
+        roundRect(ctx, cx - 28, chartBottom - bH, 24, bH, 5);
+        ctx.fill();
+        ctx.fillStyle = '#475569'; ctx.font = '700 10.5px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(g.base.toFixed(1), cx - 16, chartBottom - bH - 5);
+
+        // To-Be bar
+        ctx.fillStyle = '#2B4ACB';
+        roundRect(ctx, cx + 4, chartBottom - tH, 24, tH, 5);
+        ctx.fill();
+        ctx.fillStyle = '#2B4ACB';
+        ctx.fillText(g.tobe.toFixed(1), cx + 16, chartBottom - tH - 5);
+
+        // Axis label
+        ctx.fillStyle = '#0F172A'; ctx.font = '800 11.5px sans-serif';
+        ctx.fillText(g.label, cx, 196);
+      });
+    }
+
+    function drawHistoryCanvas() {
+      const canvas = document.getElementById('historyCanvas');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      canvas.width = rect.width * dpr;
+      canvas.height = 160 * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const W = rect.width;
+      const H = 160;
+      ctx.clearRect(0, 0, W, H);
+
+      if (wipHistory.length < 2) {
+        ctx.fillStyle = '#94A3B8'; ctx.font = '600 12px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('시뮬레이션 데이터가 수집되고 있습니다...', W / 2, H / 2);
+        return;
+      }
+
+      const maxWip = Math.max(...wipHistory.map(d => d.wip), 15) * 1.15;
+      const padL = 32, padR = 14, padT = 18, padB = 24;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      // Grid line
+      ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, padT + plotH); ctx.lineTo(W - padR, padT + plotH); ctx.stroke();
+
+      ctx.strokeStyle = '#2B4ACB'; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      wipHistory.forEach((pt, i) => {
+        const px = padL + (i / (wipHistory.length - 1)) * plotW;
+        const py = padT + plotH - (pt.wip / maxWip) * plotH;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+
+      ctx.fillStyle = '#64748B'; ctx.font = '600 10px sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText(Math.round(maxWip) + '명', padL - 5, padT + 6);
+      ctx.fillText('0명', padL - 5, padT + plotH);
+    }
+
+    // 7. Update UI & Banner
+    function updateUI() {
+      document.getElementById('simTimeText').textContent = `경과 ${simTime.toFixed(1)}초`;
+      const m = getCurrentMetrics();
+
+      document.getElementById('kpiThroughput').textContent = m.throughput.toFixed(1);
+      document.getElementById('kpiWip').textContent = m.wip;
+      document.getElementById('kpiLead').textContent = m.leadTime.toFixed(1);
+
+      // Update TOC Banner
+      const nums = ['①', '②', '③', '④', '⑤'];
+      const bnStage = stages[bottleneckIdx];
+      const bnQueue = bnStage.queue.length;
+      const banner = document.getElementById('tocBanner');
+      const tag = document.getElementById('tocTag');
+      const msg = document.getElementById('tocMessage');
+
+      if (dbrEnabled) {
+        banner.className = 'toc-banner success';
+        tag.textContent = 'DBR ACTIVE';
+        msg.textContent = `${nums[bottleneckIdx]} ${bnStage.name} 속도(Drum)에 입구 투입(Rope)을 동기화하여 병목 앞 버퍼(${bnQueue}명)만 유지 중입니다.`;
+      } else if (bnQueue >= 4) {
+        banner.className = 'toc-banner danger';
+        tag.textContent = 'BOTTLENECK';
+        msg.textContent = `${nums[bottleneckIdx]} ${bnStage.name} 구간에 병목 발생 (대기 ${bnQueue}명) — DBR 최적화를 켜서 대기열을 해소해 보세요.`;
+      } else {
+        banner.className = 'toc-banner neutral';
+        tag.textContent = 'MONITORING';
+        msg.textContent = `가장 느린 제약 공정: ${nums[bottleneckIdx]} ${bnStage.name} (평균 ${getEffectiveMean(bottleneckIdx).toFixed(1)}초) — 흐름 모니터링 중`;
+      }
+
+      // Deltas vs Baseline
+      const wipDiffPct = ((m.wip - baseline.wip) / baseline.wip) * 100;
+      const leadDiffPct = m.leadTime > 0 ? ((m.leadTime - baseline.leadTime) / baseline.leadTime) * 100 : 0;
+
+      const dWipEl = document.getElementById('deltaWip');
+      const dLeadEl = document.getElementById('deltaLead');
+
+      if (simTime > 4) {
+        dWipEl.textContent = (wipDiffPct <= 0 ? `▼ ${Math.abs(wipDiffPct).toFixed(0)}% 감소` : `▲ ${wipDiffPct.toFixed(0)}% 증가`);
+        dWipEl.className = 'kpi-delta ' + (wipDiffPct <= 0 ? 'delta-good' : 'delta-bad');
+
+        if (m.leadTime > 0) {
+          dLeadEl.textContent = (leadDiffPct <= 0 ? `▼ ${Math.abs(leadDiffPct).toFixed(0)}% 단축` : `▲ ${leadDiffPct.toFixed(0)}% 지연`);
+          dLeadEl.className = 'kpi-delta ' + (leadDiffPct <= 0 ? 'delta-good' : 'delta-bad');
+        }
+      }
+
+      // Comparison Table
+      document.getElementById('cmpBaseTp').textContent = baseline.throughput.toFixed(1) + '명/분';
+      document.getElementById('cmpCurrTp').textContent = m.throughput.toFixed(1) + '명/분';
+      const tpDiff = ((m.throughput - baseline.throughput) / baseline.throughput) * 100;
+      document.getElementById('cmpDiffTp').textContent = (tpDiff >= 0 ? '+' : '') + tpDiff.toFixed(0) + '%';
+
+      document.getElementById('cmpBaseWip').textContent = baseline.wip + '명';
+      document.getElementById('cmpCurrWip').textContent = m.wip + '명';
+      document.getElementById('cmpDiffWip').textContent = (wipDiffPct <= 0 ? '▼ ' : '▲ ') + Math.abs(wipDiffPct).toFixed(0) + '%';
+      document.getElementById('cmpDiffWip').className = wipDiffPct <= 0 ? 'delta-good' : 'delta-bad';
+
+      document.getElementById('cmpBaseLead').textContent = baseline.leadTime.toFixed(1) + '초';
+      document.getElementById('cmpCurrLead').textContent = m.leadTime.toFixed(1) + '초';
+      document.getElementById('cmpDiffLead').textContent = (leadDiffPct <= 0 ? '▼ ' : '▲ ') + Math.abs(leadDiffPct).toFixed(0) + '%';
+      document.getElementById('cmpDiffLead').className = leadDiffPct <= 0 ? 'delta-good' : 'delta-bad';
+
+      drawFlowCanvas();
+      if (document.getElementById('tab-compare').classList.contains('active')) {
+        drawCompareCanvas(m);
+        drawHistoryCanvas();
+      }
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(n => {
+        n.classList.toggle('active', n.dataset.tab === tabName);
+      });
+      updateUI();
+    }
+
+    // 8. Main Animation Loop (Fixed Timestep Accumulator)
+    let lastTimestamp = null;
+    let accumulator = 0;
+    const FIXED_DT = 0.05;
+
+    function mainLoop(timestamp) {
+      if (lastTimestamp === null) lastTimestamp = timestamp;
+      const frameDt = Math.min(0.25, (timestamp - lastTimestamp) / 1000);
+      lastTimestamp = timestamp;
+
+      if (isRunning) {
+        accumulator += frameDt * speedMult;
+        while (accumulator >= FIXED_DT) {
+          stepSimulation(FIXED_DT);
+          accumulator -= FIXED_DT;
+        }
+      }
+
+      updateUI();
+      requestAnimationFrame(mainLoop);
+    }
+
+    // Boot
+    selectPreset('cafeteria');
+    requestAnimationFrame(mainLoop);
+  </script>
+</body>
+</html>
